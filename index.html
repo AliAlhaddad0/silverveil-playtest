@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en-us">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <title>Silverveil (testing version)</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <link rel="stylesheet" href="TemplateData/style.css">
+    <style>
+      body { margin: 0; background: #11141c; color: #e8e2d4; font: 16px/1.55 Georgia, serif; }
+      main { width: 960px; max-width: calc(100% - 32px); margin: 24px auto 48px; }
+      h1 { margin: 0; font-size: 34px; } h2 { font-size: 20px; margin: 28px 0 6px; }
+      p { margin: 6px 0; } a { color: #e3bd74; }
+      #unity-container.unity-desktop { position: relative; left: auto; top: auto; transform: none; width: 960px; margin: 18px auto; }
+      #unity-build-title { color: #e8e2d4; }
+      .btn { display: inline-block; margin: 10px 0; padding: 10px 18px; background: #e3bd74; color: #11141c; border-radius: 4px; text-decoration: none; font-weight: bold; }
+      li { margin: 3px 0; }
+    </style>
+    <link rel="shortcut icon" href="TemplateData/favicon.ico">
+  </head>
+  <body>
+    <main>
+    <h1>Silverveil</h1>
+    <p>Thanks for testing my game! It takes about 25 to 40 minutes. Please use Chrome on a laptop or desktop, with headphones if you can. The first load can take a minute or two.</p>
+    <div id="unity-container" class="unity-desktop">
+      <canvas id="unity-canvas" width=960 height=600 tabindex="-1"></canvas>
+      <div id="unity-loading-bar">
+        <div id="unity-logo"></div>
+        <div id="unity-progress-bar-empty">
+          <div id="unity-progress-bar-full"></div>
+        </div>
+      </div>
+      <div id="unity-warning"> </div>
+      <div id="unity-footer">
+        <div id="unity-webgl-logo"></div>
+        <div id="unity-fullscreen-button"></div>
+        <div id="unity-build-title">Full screen</div>
+      </div>
+    </div>
+    <h2>When you finish</h2>
+    <a class="btn" href="https://docs.google.com/forms/d/e/1FAIpQLSeOrqaUe4Tbj-GFPuPINLKUI1qcdJg8IuzbehCwy1qxDUP-ow/viewform" target="_blank" rel="noopener">Fill in the feedback form</a>
+    <p>It takes about 10 minutes and you don't need to sign in.</p>
+    <h2>Controls</h2>
+    <ul>
+      <li><b>WASD</b> move, <b>mouse</b> look, <b>Shift</b> run, <b>Space</b> jump</li>
+      <li><b>E</b> talk, pick up, use, next line</li>
+      <li><b>M</b> map, <b>Esc</b> pause and settings (it also frees your mouse)</li>
+      <li><b>G</b> (crypt only) call your reflection</li>
+      <li>Cutscenes: tap <b>Space</b> for the next shot, hold it to skip</li>
+    </ul>
+    <p>The glowing arrow at your feet points to your next objective. Keep this tab open: progress isn't saved if you close it.</p>
+    <h2>Running slowly?</h2>
+    <p>Download it instead: <a href="https://github.com/AliAlhaddad0/silverveil-playtest/releases/download/v23/Silverveil_Testing_Mac.zip">Mac (235 MB)</a> or <a href="https://github.com/AliAlhaddad0/silverveil-playtest/releases/download/v23/Silverveil_Testing_Windows.zip">Windows (225 MB)</a>. Unzip it and read START_HERE first.</p>
+    </main>
+    <script>
+
+      var container = document.querySelector("#unity-container");
+      var canvas = document.querySelector("#unity-canvas");
+      var loadingBar = document.querySelector("#unity-loading-bar");
+      var progressBarFull = document.querySelector("#unity-progress-bar-full");
+      var fullscreenButton = document.querySelector("#unity-fullscreen-button");
+      var warningBanner = document.querySelector("#unity-warning");
+
+      // Shows a temporary message banner/ribbon for a few seconds, or
+      // a permanent error message on top of the canvas if type=='error'.
+      // If type=='warning', a yellow highlight color is used.
+      // Modify or remove this function to customize the visually presented
+      // way that non-critical warnings and error messages are presented to the
+      // user.
+      function unityShowBanner(msg, type) {
+        function updateBannerVisibility() {
+          warningBanner.style.display = warningBanner.children.length ? 'block' : 'none';
+        }
+        var div = document.createElement('div');
+        div.innerHTML = msg;
+        warningBanner.appendChild(div);
+        if (type == 'error') div.style = 'background: red; padding: 10px;';
+        else {
+          if (type == 'warning') div.style = 'background: yellow; padding: 10px;';
+          setTimeout(function() {
+            warningBanner.removeChild(div);
+            updateBannerVisibility();
+          }, 5000);
+        }
+        updateBannerVisibility();
+      }
+
+      var buildUrl = "Build";
+      var loaderUrl = buildUrl + "/Web.loader.js";
+      var config = {
+        dataUrl: buildUrl + "/Web.data.unityweb",
+        frameworkUrl: buildUrl + "/Web.framework.js.unityweb",
+        codeUrl: buildUrl + "/Web.wasm.unityweb",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "Silverveil Team",
+        productName: "Silverveil",
+        productVersion: "1.0",
+        showBanner: unityShowBanner,
+      };
+
+      // By default, Unity keeps WebGL canvas render target size matched with
+      // the DOM size of the canvas element (scaled by window.devicePixelRatio)
+      // Set this to false if you want to decouple this synchronization from
+      // happening inside the engine, and you would instead like to size up
+      // the canvas DOM size and WebGL render target sizes yourself.
+      // config.matchWebGLToCanvasSize = false;
+
+      // If you would like all file writes inside Unity Application.persistentDataPath
+      // directory to automatically persist so that the contents are remembered when
+      // the user revisits the site the next time, uncomment the following line:
+      // config.autoSyncPersistentDataPath = true;
+      // This autosyncing is currently not the default behavior to avoid regressing
+      // existing user projects that might rely on the earlier manual
+      // JS_FileSystem_Sync() behavior, but in future Unity version, this will be
+      // expected to change.
+
+      if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+        // Mobile device style: fill the whole browser client area with the game canvas:
+
+        var meta = document.createElement('meta');
+        meta.name = 'viewport';
+        meta.content = 'width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes';
+        document.getElementsByTagName('head')[0].appendChild(meta);
+        container.className = "unity-mobile";
+        canvas.className = "unity-mobile";
+
+        // To lower canvas resolution on mobile devices to gain some
+        // performance, uncomment the following line:
+        // config.devicePixelRatio = 1;
+
+
+      } else {
+        // Desktop style: Render the game canvas in a window that can be maximized to fullscreen:
+
+        canvas.style.width = "960px";
+        canvas.style.height = "600px";
+      }
+
+      loadingBar.style.display = "block";
+
+      var script = document.createElement("script");
+      script.src = loaderUrl;
+      script.onload = () => {
+        createUnityInstance(canvas, config, (progress) => {
+          progressBarFull.style.width = 100 * progress + "%";
+              }).then((unityInstance) => {
+                loadingBar.style.display = "none";
+                fullscreenButton.onclick = () => {
+                  unityInstance.SetFullscreen(1);
+                };
+              }).catch((message) => {
+                alert(message);
+              });
+            };
+
+      document.body.appendChild(script);
+
+    </script>
+  </body>
+</html>
